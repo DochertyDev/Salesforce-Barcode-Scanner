@@ -5,6 +5,15 @@ const links = [...document.querySelectorAll('#steps a')];
 const toggle = document.querySelector('#toggle');
 const narrow = matchMedia('(max-width: 800px)');
 const menu = document.querySelector('#steps');
+let copyVersion = 0;
+
+function clearCopyFeedback() {
+  // Ignore pending clipboard results after navigation or a newer copy.
+  copyVersion++;
+  document.querySelectorAll('.tools [role="status"]').forEach(status => {
+    status.textContent = '';
+  });
+}
 
 function expand(open) {
   toggle.hidden = !narrow.matches;
@@ -13,6 +22,7 @@ function expand(open) {
 }
 
 function render(moveFocus) {
+  clearCopyFeedback();
   const current = sections.find(s => '#' + s.id === location.hash) || sections[0];
   const index = sections.indexOf(current);
   sections.forEach(s => { s.hidden = s !== current; });
@@ -59,10 +69,13 @@ for (const code of document.querySelectorAll('pre code')) {
   bar.append(status, copy);
   code.parentNode.before(bar);
   copy.addEventListener('click', async () => {
+    clearCopyFeedback();
+    const version = copyVersion;
     try {
       await navigator.clipboard.writeText(code.textContent);
-      status.textContent = 'Copied';
+      if (version === copyVersion) status.textContent = 'Copied';
     } catch {
+      if (version !== copyVersion) return;
       const selection = window.getSelection();
       const range = document.createRange();
       range.selectNodeContents(code);
