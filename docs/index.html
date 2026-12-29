@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Salesforce Barcode Scanner · Setup guide</title>
+<link rel="icon" href="scanner.svg" type="image/svg+xml">
+<link rel="stylesheet" href="guide.css">
+<script defer src="guide.js"></script>
+</head>
+<body>
+<a class="skip" href="#guide">Skip to instructions</a>
+<header><a href="#start"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 11V3H10M26 3H34V11M2 25V33H10M26 33H34V25M9 10V26M14 10V26M22 10V26M27 10V26"/><path d="M18 10V26" stroke-width="1.2"/></svg>Salesforce Barcode Scanner</a><a class="repo" href="https://github.com/DochertyDev/Salesforce-Barcode-Scanner">GitHub</a></header>
+<div class="layout">
+<nav aria-label="Guide steps">
+<button hidden id="toggle" aria-controls="steps" aria-expanded="false">Steps</button>
+<div id="steps"><strong>Setup guide</strong>
+<a href="#start"><span>1</span>Prerequisites</a>
+<a href="#label"><span>2</span>Test label</a>
+<a href="#input"><span>3</span>Scanner options</a>
+<a href="#screen"><span>4</span>Capture screen</a>
+<a href="#lookup"><span>5</span>Record lookup</a>
+<a href="#mobile"><span>6</span>Phone test</a>
+<strong>Optional extensions</strong>
+<a href="#save"><span>7</span>Confirm an update</a>
+<a href="#batch"><span>8</span>Batch scanning</a>
+</div></nav>
+<main id="guide" tabindex="-1">
+<section id="start">
+<div class="meta">Step 1 of 8 <span> / </span> Single scan</div>
+<h1 tabindex="-1">Before you scan</h1>
+<p class="lead">Build a Screen Flow that finds one Asset from a QR label. Start with a read-only result on your phone. Add updates or batch scanning only after that works.</p>
+
+<div class="example">Illustrative workflow</div><div class="path" aria-label="Illustrative workflow"><span>Read a label</span> → <span>Find the Asset</span> → <span>Check the match</span></div>
+<h2>What you’ll need</h2>
+<ol>
+<li><strong>A private sandbox.</strong> Use an isolated test org with fictional data. Check that automation can’t send real messages or trigger external work. Keep production credentials and customer records out of this exercise.</li>
+<li><strong>Two roles.</strong> Have an authorized builder create the Flow. Give a separate tester <b>Run Flows</b>, access to this Flow, and read access only to the test records and fields needed. Keep the Flow in user context. Check individual Flow restrictions with your admin.</li>
+<li><strong>A compatible phone.</strong> For camera testing, use the Salesforce mobile app and an approved scanner component. Without a package, use the manual input route to test the lookup first.</li>
+</ol>
+<aside><b>About this guide</b>These instructions reconstruct an earlier walkthrough. The original org is unavailable. No Flow metadata is included, and the revised steps haven’t been tested in an org.</aside>
+
+<aside class="check"><b>Checkpoint 1</b>Your tester can open a fictional Asset in the sandbox without admin privileges.</aside>
+<div class="pager">
+<a href="#label" rel="next">Next · Test label →</a>
+</div>
+<footer>References <a href="https://help.salesforce.com/s/articleView?id=platform.flow_distribute_security.htm&amp;language=en_US&amp;type=5">Flow permissions</a> <a href="https://help.salesforce.com/s/articleView?id=flow_distribute_system_mode.htm&amp;language=en_US&amp;type=5">Run context</a> <a href="https://github.com/DochertyDev/Salesforce-Barcode-Scanner/blob/9e4624db70c165b8053357c94b260ce7f8b95740/README.md">Original README</a></footer>
+</section>
+<section id="label">
+<div class="meta">Step 2 of 8 <span> / </span> Single scan</div>
+<h1 tabindex="-1">Prepare one test label</h1>
+<p class="lead">Use a QR code that contains only the record ID. Keep the label and the corresponding Asset together while testing.</p>
+
+<ol>
+<li><strong>Pick a disposable Asset.</strong> Ask the builder for a fictional record such as <b>Bench pump 04</b>. Check its name and current status. Have the admin supply its exact sandbox record ID privately.</li>
+<li><strong>Encode the ID offline.</strong> Use an approved local QR tool in plain text mode. Encode the ID alone, without a URL, quotes or extra spaces. Show the image on a second screen or print it. Don’t paste an ID into this guide.</li>
+<li><strong>Make a negative test.</strong> Encode the fictional value below on a separate label. It’s deliberately invalid as a Salesforce ID. You’ll reject it before the lookup.</li>
+</ol>
+<pre><code>DEMO-ASSET-004</code></pre>
+<aside class="warning"><b>Keep identifiers private</b>The old IMAGE formula concatenated a record ID into a request to api.qrserver.com. Loading the image can send that ID to a third party. Skip the formula unless your organization has explicitly reviewed that transfer. A related Account ID can identify several Assets.</aside>
+<details><summary>See the original camera demonstration</summary><figure><a href="SalesforceBarcodeScannerscreenshot.jpg"><img src="SalesforceBarcodeScannerscreenshot.jpg" width="1918" height="1078" alt="Historical desktop Asset with QR code beside a mobile capture checkmark"></a><figcaption>Original repository screenshot. The check confirms a camera read only. Don’t reuse the pictured code. Open the image for full size.</figcaption></figure></details>
+
+<aside class="check"><b>Checkpoint 2</b>An approved offline reader returns the same text as the test ID. Keep both codes local.</aside>
+<div class="pager">
+<a href="#start" rel="prev">← Previous</a><a href="#input" rel="next">Next · Scanner options →</a>
+</div>
+<footer>References <a href="https://help.salesforce.com/s/articleView?id=assets_fields.htm&amp;language=en_US&amp;type=5">Asset fields</a> <a href="https://github.com/DochertyDev/Salesforce-Barcode-Scanner/blob/9e4624db70c165b8053357c94b260ce7f8b95740/README.md">Original README</a> <a href="https://unofficialsf.com/from-josh-dayment-barcode-scanning-component-for-flow/">Josh Dayment’s package notes</a></footer>
+</section>
+<section id="input">
+<div class="meta">Step 3 of 8 <span> / </span> Single scan</div>
+<h1 tabindex="-1">Choose an input</h1>
+<p class="lead">Manual entry lets you build the entire lookup before deciding whether to install anything. Pick one route for each Flow version.</p>
+
+<h2>Manual route · no package</h2>
+<p>Use a Text input on the first screen. Paste the sandbox ID there during tests. This exercises the Flow without opening a camera.</p>
+<h2>Camera route · community package</h2>
+<ol>
+<li><strong>Review the package.</strong> Josh Dayment’s UnofficialSF article lists version 1.2 dated June 16, 2024. Check the linked source, permissions, logging and compatibility with your admin. The published source logs scan values and uses legacy capture methods. An installed release may differ.</li>
+<li><strong>Check for an existing approved version.</strong> If one is missing, only an authorized admin should consider the article’s <b>Sandbox</b> link after approval. Verify the destination org, publisher, version and requested access. Stop on any mismatch.</li>
+<li><strong>Limit access.</strong> Start with admins only where available. Have the admin grant just the required component access to the test user. Never install for everyone to diagnose a missing permission.</li>
+</ol>
+<aside><b>Building a new component?</b>Salesforce provides <code>lightning-barcode-scanner</code> and the modern <code>scan()</code> and <code>dismiss()</code> APIs. A developer must expose a Flow screen component and define its outputs. The property names in this tutorial belong to the community component.</aside>
+
+<aside class="check"><b>Checkpoint 3</b>Choose Text, or confirm the approved scanner is available to the builder. Continue manually if package access is uncertain.</aside>
+<div class="pager">
+<a href="#label" rel="prev">← Previous</a><a href="#screen" rel="next">Next · Capture screen →</a>
+</div>
+<footer>References <a href="https://unofficialsf.com/from-josh-dayment-barcode-scanning-component-for-flow/">Josh Dayment’s package notes</a> <a href="https://github.com/alexed1/LightningFlowComponents/blob/5de6df2c7ce5d23d50e45887c48920b1bfa4f511/flow_screen_components/barcodeScanner/force-app/main/default/lwc/barcodeScanner/barcodeScanner.js">Component source</a> <a href="https://developer.salesforce.com/docs/platform/mobile-offline/guide/use-barcodescanner-scan-barcodes.html">Modern and legacy APIs</a> <a href="https://developer.salesforce.com/docs/platform/lightning-component-reference/guide/lightning-barcode-scanner.html?type=Develop">Salesforce scanner component</a></footer>
+</section>
+<section id="screen">
+<div class="meta">Step 4 of 8 <span> / </span> Single scan</div>
+<h1 tabindex="-1">Build the first screen</h1>
+<p class="lead">Keep navigation manual so you can inspect the result before a lookup. The names you give your own elements are examples.</p>
+
+<ol>
+<li><strong>Create a Screen Flow.</strong> In Setup, find <b>Flows</b>, choose <b>New Flow</b> and select <b>Screen Flow</b>. Start from scratch. Add a Screen after Start and label it <b>Read label</b>.</li>
+<li><strong>Add one input.</strong> For the manual route, add <b>Text</b> labeled <b>Test record ID</b>. For the package route, find the custom <code>barcodeScanner</code> component and add it instead. Give the input a unique API name in the builder.</li>
+<li><strong>Configure the scanner if used.</strong> Set these properties individually. Use Boolean false values, not the word “false” in a text field. The source spells Continuous Scan as “Continous Scan”.</li>
+</ol>
+<pre><code>Label             Asset label
+Button Label      Scan
+Auto Navigate     False
+Continuous Scan   False</code></pre>
+<p>Leave Next available. Save the draft as <b>Find test asset</b>. In the next step, select the Text value or the component’s <code>scannedBarcode</code> output in the resource picker. Configuration blocks are reference notes, not import files.</p>
+
+<aside class="check"><b>Checkpoint 4</b>The screen has one input and a Next action. Verify the single text output exists in your installed version.</aside>
+<div class="pager">
+<a href="#input" rel="prev">← Previous</a><a href="#lookup" rel="next">Next · Record lookup →</a>
+</div>
+<footer>References <a href="https://help.salesforce.com/s/articleView?id=platform.automate_flow_build_get_started_screen_flows.htm&amp;language=en_US&amp;type=5">Screen Flow basics</a> <a href="https://unofficialsf.com/from-josh-dayment-barcode-scanning-component-for-flow/">Josh Dayment’s package notes</a> <a href="https://github.com/alexed1/LightningFlowComponents/blob/5de6df2c7ce5d23d50e45887c48920b1bfa4f511/flow_screen_components/barcodeScanner/force-app/main/default/lwc/barcodeScanner/barcodeScanner.js-meta.xml">Component properties</a></footer>
+</section>
+<section id="lookup">
+<div class="meta">Step 5 of 8 <span> / </span> Single scan</div>
+<h1 tabindex="-1">Check the match</h1>
+<p class="lead">Use a guard before querying. A valid camera read alone doesn’t establish that the user can see a record.</p>
+
+<ol>
+<li><strong>Add a Decision after the screen.</strong> For this one-record exercise, compare the input with the exact nonempty sandbox ID from step 2. Set that ID as the comparison value in the private test Flow only. Route blanks and all other values to a final Screen with “No available match. Check the label or your access.” Never publish the configured ID.</li>
+<li><strong>On the matching branch, add Get Records.</strong> Choose the Asset record ID field, not an account or product lookup. Select the actual input resource, not its name as literal text.</li>
+</ol>
+<pre><code>Object       Asset
+Field        Asset ID
+Operator     Equals
+Value        scannedBarcode or Text input
+Store        Only the first record</code></pre>
+<ol start="3">
+<li><strong>Check the result.</strong> Store the ID, name and status fields you can read. Add a Decision that continues only if the returned record ID is populated. Send an empty result to the same generic no-match screen.</li>
+<li><strong>Show one record.</strong> On the success Screen, use Display Text and insert the returned name and status using the resource picker. Finish here for read-only use. Connect the Get Records fault path to a separate final screen saying “Lookup failed. Ask your admin to check access.”</li>
+</ol>
+<aside class="warning"><b>Skip the Data Table on mobile</b>Salesforce lists the Flow Data Table as incompatible with mobile devices. The old walkthrough used it twice. Use Display Text for one match and for the receipt.</aside>
+
+<aside class="check"><b>Checkpoint 5</b>Trace three exits in the builder. Only a populated result reaches review. Neither an unknown label nor a lookup fault reaches a write.</aside>
+<div class="pager">
+<a href="#screen" rel="prev">← Previous</a><a href="#mobile" rel="next">Next · Phone test →</a>
+</div>
+<footer>References <a href="https://help.salesforce.com/s/articleView?id=flow_ref_elements_data_get.htm&amp;language=en_US&amp;type=5">Get Records</a> <a href="https://trailhead.salesforce.com/content/learn/modules/flow-build-logic/define-multiple-paths-in-a-flow">Decision paths</a> <a href="https://help.salesforce.com/s/articleView?id=platform.automate_flow_build_get_started_screen_flows.htm&amp;language=en_US&amp;type=5">Screen Flow basics</a> <a href="https://trailhead.salesforce.com/content/learn/modules/flow-implementation-2/handle-flow-errors-with-fault-paths">Fault paths</a> <a href="https://help.salesforce.com/s/articleView?id=sf.flow_ref_elements_screencmp_data_table.htm&amp;language=en_US&amp;type=5">Data Table limitations</a></footer>
+</section>
+<section id="mobile">
+<div class="meta">Step 6 of 8 <span> / </span> Single scan</div>
+<h1 tabindex="-1">Run it on a phone</h1>
+<p class="lead">Use a record action as the entry point. The scanned ID determines the lookup, even if you launch from a different record.</p>
+
+<ol>
+<li><strong>Save and activate the read-only version in the sandbox.</strong> Confirm the user context, restricted Flow access and test layout with the admin first.</li>
+<li><strong>Create an object-specific quick action.</strong> In Setup → Object Manager, select a launch object that supports Flow actions, such as Contact. Under <b>Buttons, Links, and Actions</b>, choose <b>New Action</b>. Select action type <b>Flow</b>, choose the active Flow, label it <b>Find test asset</b> and save.</li>
+<li><strong>Place the action.</strong> Edit the launch object’s test page layout. From <b>Mobile &amp; Lightning Actions</b>, drag the action to <b>Salesforce Mobile and Lightning Experience Actions</b>. Save. Give the tester access to one fictional launch record.</li>
+<li><strong>Try both labels.</strong> Open that record in the Salesforce mobile app and run the action. Choose Scan and allow camera access if prompted, or enter the test value manually. Proceed with Next. Compare the result with the Asset. Start a fresh run for each test.</li>
+</ol>
+<h2>Expected results</h2>
+<ul><li>Correct ID → the intended Asset name and status.</li><li>Fictional invalid value → no match. Restricted record → no details. An access fault may show the generic error.</li><li>Cancel or deny camera access → no changes. Close and restart if the component reports a cancellation error.</li></ul>
+<details><summary>Missing action or disabled scanner?</summary><p>Check the active version, layout assignment, action visibility, app permissions and camera availability with your admin. Try manual input to isolate lookup errors. The original App Page and “Mobile Only” directions are historical. Salesforce recommends an object-specific Flow quick action for mobile.</p></details>
+
+<aside class="check"><b>Checkpoint 6</b>The allowed record is visible, other inputs expose no data, and all records remain unchanged. You can stop here.</aside>
+<div class="pager">
+<a href="#lookup" rel="prev">← Previous</a><a href="#save" rel="next">Next · Confirm an update →</a>
+</div>
+<footer>References <a href="https://help.salesforce.com/s/articleView?id=000382253&amp;language=en_US&amp;type=1">Mobile launch methods</a> <a href="https://help.salesforce.com/s/articleView?id=flow_distribute_internal_action.htm&amp;language=en_US&amp;type=5">Configure a quick action</a> <a href="https://help.salesforce.com/s/articleView?id=platform.flow_distribute_security.htm&amp;language=en_US&amp;type=5">Flow permissions</a> <a href="https://github.com/DochertyDev/Salesforce-Barcode-Scanner/blob/9e4624db70c165b8053357c94b260ce7f8b95740/README.md">Original README</a></footer>
+</section>
+<section id="save">
+<div class="meta">Step 7 of 8 <span> / </span> Optional extension</div>
+<h1 tabindex="-1">Add a guarded update</h1>
+<p class="lead">Optional. Use a separate sandbox version and a disposable Asset. Agree on a permitted status transition and a reset plan before allowing edits.</p>
+
+<ol>
+<li><strong>Limit the change.</strong> Check validation rules and downstream automation. Grant the tester edit access only for the test record and required fields, subject to your org’s sharing controls. Stop if isolation is unavailable.</li>
+<li><strong>Ask for confirmation.</strong> On the review screen, show current and proposed status. Add an unchecked Checkbox labeled for the exact action. Use “Mark as installed” only if your org has that status. Add a Decision. An unchecked box or an already-completed change ends without a write.</li>
+<li><strong>Update one Asset.</strong> On the confirmed path use Update Records with conditions. Match the returned Asset ID and the original status. Set only the approved new status. If you also need an installation date, verify the field and date policy separately.</li>
+<li><strong>Verify the outcome.</strong> Read the record again by ID and compare its status with the intended value. Show “Status verified” and the actual result only on a match. Otherwise show “Change unconfirmed. Check the record before retrying.”</li>
+<li><strong>Handle faults.</strong> Connect update and verification faults to a final recovery screen. Give users the unconfirmed message without raw errors. Have the admin inspect the record and Flow failure before retrying. Never assume that an earlier write rolled back.</li>
+</ol>
+
+<aside class="check"><b>Checkpoint 7</b>Test unchecked, confirmed, already complete and validation-failure paths separately. Inspect stored values and reset the fixture after each test.</aside>
+<div class="pager">
+<a href="#mobile" rel="prev">← Previous</a><a href="#batch" rel="next">Next · Batch scanning →</a>
+</div>
+<footer>References <a href="https://help.salesforce.com/s/articleView?id=platform.flow_ref_elements_data_update.htm&amp;language=en_US">Update Records</a> <a href="https://trailhead.salesforce.com/content/learn/modules/flow-implementation-2/handle-flow-errors-with-fault-paths">Fault paths</a> <a href="https://help.salesforce.com/s/articleView?id=assets_fields.htm&amp;language=en_US&amp;type=5">Asset fields</a> <a href="https://trailhead.salesforce.com/content/learn/modules/flow-build-logic/define-multiple-paths-in-a-flow">Decision paths</a></footer>
+</section>
+<section id="batch">
+<div class="meta">Step 8 of 8 <span> / </span> Optional extension</div>
+<h1 tabindex="-1">Try multiple labels</h1>
+<p class="lead">Optional design exercise. Validate continuous capture and read-only matching before designing any bulk updates.</p>
+
+<ol>
+<li><strong>Use a separate test version.</strong> Prepare two fictional Assets. Enable continuous capture and keep Auto Navigate off. Scan A, A, B and an unknown label. Close the camera when finished. Inspect the actual collection and repeat with a fresh session.</li>
+<li><strong>Validate the returned values.</strong> Loop through the text collection. In this exercise, accept only the two known sandbox IDs. Add each to a clean text collection once. Skip blanks and unknown values. If nothing remains, finish without querying.</li>
+<li><strong>Fetch once after the loop.</strong> Replace the single-value lookup with these settings. Use the cleaned collection as the filter value.</li>
+</ol>
+<pre><code>Source       allscannedBarcodes
+Filter       Asset ID In validated IDs
+Store        All records</code></pre>
+<ol start="4">
+<li><strong>Review each match.</strong> Loop over the returned records and display each name and status on a Screen. Keep the first version read-only. Flag unmatched values without revealing hidden records. Report scan counts only if the component preserves repeats.</li>
+<li><strong>For a later write version,</strong> add explicit selection per match, accumulate selected changes with Assignment, and review the final count. Require confirmation and a nonempty selection. Use one Update Records outside the loop, then verify saved results and handle faults as in step 7.</li>
+</ol>
+<aside><b>Session boundary</b>The linked component source appends to the output array. Check for old values after reopening the scanner. If results carry over, stop and investigate before using a batch for updates.</aside>
+
+<aside class="check"><b>Checkpoint 8</b>A and B appear at most once each. The unknown label is excluded. A fresh empty session returns no old matches. For a write extension, selecting only A must leave B untouched.</aside>
+<div class="pager">
+<a href="#save" rel="prev">← Previous</a><a href="#start">Back to start ↑</a>
+</div>
+<footer>References <a href="https://github.com/alexed1/LightningFlowComponents/blob/5de6df2c7ce5d23d50e45887c48920b1bfa4f511/flow_screen_components/barcodeScanner/force-app/main/default/lwc/barcodeScanner/barcodeScanner.js-meta.xml">Component properties</a> <a href="https://github.com/alexed1/LightningFlowComponents/blob/5de6df2c7ce5d23d50e45887c48920b1bfa4f511/flow_screen_components/barcodeScanner/force-app/main/default/lwc/barcodeScanner/barcodeScanner.js">Component source</a> <a href="https://help.salesforce.com/s/articleView?id=sf.flow_ref_operators_filter.htm&amp;language=en_US&amp;type=5">Filter operators</a> <a href="https://trailhead.salesforce.com/content/learn/modules/loops-in-flow-builder/build-a-loop">Flow loops</a> <a href="https://help.salesforce.com/s/articleView?id=platform.flow_ref_elements_data_update.htm&amp;language=en_US">Update Records</a></footer>
+</section>
+</main>
+</div>
+</body>
+</html>
