@@ -1,6 +1,14 @@
+<a href="https://dochertydev.github.io/Salesforce-Barcode-Scanner/"><img src="images/apple-touch-icon.png" width="76" height="76" alt="Open the Salesforce Barcode Scanner guide"></a>
+
 # Salesforce Barcode Scanner
 
 Build a phone-friendly Screen Flow that reads an asset label, checks the match and shows the result. Start read-only in a sandbox. Record updates and batch scanning are optional.
+
+**[Open the setup guide](https://dochertydev.github.io/Salesforce-Barcode-Scanner/)**
+
+[![Desktop preview of the setup guide with step navigation and prerequisites](images/guide-desktop.png)](https://dochertydev.github.io/Salesforce-Barcode-Scanner/)
+
+## Run the guide locally
 
 Choose **Code → Download ZIP** on GitHub or use your local checkout. Extract it and open [docs/index.html](docs/index.html) in a browser. GitHub’s file viewer displays HTML source. There is no build step. If local HTML is blocked, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` from the project root and open `http://127.0.0.1:8000/`.
 
