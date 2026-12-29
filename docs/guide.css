@@ -13,11 +13,11 @@ header a {gap:14px;color:white;text-decoration:none;font-size:20px;font-weight:6
 svg {width:34px;color:#7ad8fc}
 .repo {font-size:15px;letter-spacing:0;color:#d9e9ff}
 .layout {max-width:1200px;margin:auto;align-items:flex-start;gap:clamp(40px,6vw,100px);padding:0 28px}
-nav {flex:0 0 264px;position:sticky;top:0;padding:44px 22px 36px 0;max-height:100vh;overflow:auto;border-right:1px solid var(--line)}
+nav {flex:0 0 264px;position:sticky;top:0;padding:32px 16px 24px 0;max-height:100vh;overflow:auto;border-right:1px solid var(--line)}
 nav strong {display:block;margin:0 0 12px 13px;color:var(--ink);font-size:16px}
 nav strong:not(:first-child) {margin-top:30px}
-nav a {text-decoration:none;color:#354e69;font-size:15px;font-weight:500;gap:12px;min-height:50px;padding:6px 12px;border-radius:9px;margin:3px 0}
-nav span {display:grid;place-items:center;width:26px;height:26px;border-radius:100%;border:1px solid #b8cada;font-size:14px;font-weight:600}
+nav a {text-decoration:none;color:#354e69;font-size:15px;font-weight:500;gap:10px;min-height:46px;padding:6px 9px;border-radius:9px;margin:3px 0}
+nav span {display:grid;place-items:center;width:32px;height:32px;border-radius:100%;border:1px solid #b8cada;font-size:13px;font-weight:600}
 nav a:hover {background:#f5f8fc}
 [aria-current] {color:#064eac;background:#eaf3ff;font-weight:700}
 [aria-current] span {background:var(--blue);border-color:var(--blue);color:white}
@@ -83,3 +83,13 @@ pre code {color:inherit}
   pre code {color:black}
 }
 .example {font-size:14px;color:#516883;margin-bottom:7px}
+
+.install {display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.install a {font-weight:650;font-size:16px;border:1px solid var(--blue);border-radius:8px;padding:11px 16px;text-decoration:none;text-align:center}
+.install a:first-child {background:var(--blue);color:white}
+.install a:hover {text-decoration:underline}
+li .tools {margin-top:14px}
+figure {margin:24px 0}
+figure img {display:block;border-radius:8px;margin-bottom:8px}
+kbd {font:inherit;color:var(--ink);font-weight:600}
+@media(max-width:550px) {.install a {width:100%}}

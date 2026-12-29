@@ -23,12 +23,13 @@ function expand(open) {
 
 function render(moveFocus) {
   clearCopyFeedback();
-  const current = sections.find(s => '#' + s.id === location.hash) || sections[0];
+  const hash = location.hash === '#batch' ? '#mobile' : location.hash;
+  const current = sections.find(s => '#' + s.id === hash) || sections[0];
   const index = sections.indexOf(current);
   sections.forEach(s => { s.hidden = s !== current; });
   links.forEach(a => a.removeAttribute('aria-current'));
   links[index].setAttribute('aria-current', 'step');
-  toggle.textContent = 'Steps · ' + (index + 1) + ' of 8';
+  toggle.textContent = 'Steps · ' + links[index].lastChild.textContent;
   expand(false);
   const heading = current.querySelector('h1');
   document.title = heading.textContent + ' · Salesforce Barcode Scanner';
